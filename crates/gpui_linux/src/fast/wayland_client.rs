@@ -21,8 +21,8 @@ use calloop::{
     timer::{TimeoutAction, Timer},
 };
 use filedescriptor::Pipe;
-use gpui_util::collections::FxHashMap;
 use gpui_util::ResultExt as _;
+use gpui_util::collections::FxHashMap;
 use http_client::Url;
 use smallvec::SmallVec;
 use wayland_backend::client::ObjectId;

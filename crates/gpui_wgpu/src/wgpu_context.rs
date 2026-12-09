@@ -466,8 +466,7 @@ impl WgpuContext {
         } else {
             wgpu::Limits::downlevel_defaults()
         };
-        let required_limits =
-            crate::fast::wgpu_context::required_limits(adapter, base_limits);
+        let required_limits = crate::fast::wgpu_context::required_limits(adapter, base_limits);
 
         let (device, queue) = adapter
             .request_device(&wgpu::DeviceDescriptor {
