@@ -22,7 +22,6 @@ test-support = ["gpui/test-support", "dep:image"]
 gpui.workspace = true
 anyhow.workspace = true
 bytemuck.workspace = true
-collections.workspace = true
 cosmic-text = "0.19.0"
 etagere.workspace = true
 itertools.workspace = true
@@ -35,6 +34,7 @@ smallvec.workspace = true
 skrifa = "0.40"
 swash.workspace = true
 tiny-skia = "0.12"
+ttf-parser = "0.25"
 unicode-bidi.workspace = true
 unicode-segmentation.workspace = true
 gpui_util.workspace = true
@@ -59,7 +59,7 @@ criterion.workspace = true
 gpui = { workspace = true, features = ["bench-support"] }
 image.workspace = true
 # Validate shaders with the same Naga revision that wgpu uses at runtime.
-naga = { git = "https://github.com/ThatzOkay/wgpu", rev = "94466305453296bda2d2ab4d5d1a0017af945221", features = ["wgsl-in", "glsl-out"] }
+naga = { git = "https://github.com/ThatzOkay/wgpu", rev = "399c0ec9376d9be6dec7db34815b63dd22bff70c", features = ["wgsl-in", "glsl-out"] }
 
 [[bench]]
 name = "layout_line"
