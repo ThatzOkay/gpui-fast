@@ -65,6 +65,7 @@ fn rounded_overflow_frame_cost(cx: &mut gpui::TestAppContext) {
                     dimension: wgpu::TextureDimension::D2,
                     format: harness.format,
                     usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+                    texture_binding_view_dimension: None,
                     view_formats: &[],
                 });
                 let view = texture.create_view(&Default::default());
@@ -988,6 +989,7 @@ impl Harness {
             dimension: wgpu::TextureDimension::D2,
             format: self.format,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            texture_binding_view_dimension: None,
             view_formats: &[],
         });
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());

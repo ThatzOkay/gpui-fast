@@ -19,18 +19,11 @@ fn shaders_translate_to_glsl_es_100() {
             entry_point: entry.name.clone(),
             multiview: None,
         };
-        let mut output = String::new();
-        glsl::Writer::new(
-            &mut output,
-            &module,
-            &info,
-            &options,
-            &pipeline,
-            Default::default(),
-        )
-        .expect("GLES 2 compatible shader")
-        .write()
-        .expect("GLSL ES 1.00 generation");
+        let mut writer = glsl::Writer::new(String::new(), &options, &pipeline, Default::default());
+        writer
+            .write(&module, &info)
+            .expect("GLSL ES 1.00 generation");
+        let output = writer.finish();
         assert!(output.starts_with("#version 100"));
     }
 }

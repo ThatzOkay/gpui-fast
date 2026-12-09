@@ -9,6 +9,17 @@ use std::{borrow::Cow, ops, sync::Arc};
 
 use crate::WgpuContext;
 
+const DEFAULT_ATLAS_SIZE: Size<DevicePixels> = Size {
+    width: DevicePixels(1024),
+    height: DevicePixels(1024),
+};
+const DEDICATED_TEXTURE_THRESHOLD: i32 = 512;
+const MAX_PACKED_TILES_PER_TEXTURE: u32 = 16_384;
+
+fn is_dedicated_size(size: Size<DevicePixels>) -> bool {
+    size.width.0 > DEDICATED_TEXTURE_THRESHOLD || size.height.0 > DEDICATED_TEXTURE_THRESHOLD
+}
+
 fn device_size_to_etagere(size: Size<DevicePixels>) -> etagere::Size {
     size2(size.width.0, size.height.0)
 }
@@ -135,16 +146,27 @@ impl PlatformAtlas for WgpuAtlas {
     fn remove(&self, key: &AtlasKey) {
         self.0.lock().remove(key);
     }
+
+    fn remove_where(&self, predicate: &mut dyn FnMut(&AtlasKey) -> bool) {
+        self.0.lock().remove_where(predicate);
+    }
+
+    fn texture_bytes(&self, texture_id: AtlasTextureId) -> usize {
+        self.0.lock().texture_bytes(texture_id)
+    }
 }
 
 impl AtlasBackend for WgpuAtlasTextures {
     fn insert(
         &mut self,
         kind: AtlasTextureKind,
+        is_image: bool,
         size: Size<DevicePixels>,
         bytes: &[u8],
     ) -> Result<AtlasTile> {
-        let tile = self.allocate(size, kind).context("failed to allocate")?;
+        let tile = self
+            .allocate(size, kind, is_image)
+            .context("failed to allocate")?;
         self.upload_texture(tile.texture_id, tile.bounds, bytes);
         Ok(tile)
     }
@@ -169,6 +191,12 @@ impl AtlasBackend for WgpuAtlasTextures {
             }
         }
     }
+
+    fn texture_bytes(&self, texture_id: AtlasTextureId) -> usize {
+        self.storage
+            .get(texture_id)
+            .map_or(0, |texture| texture.byte_size)
+    }
 }
 
 impl WgpuAtlasTextures {
@@ -176,13 +204,25 @@ impl WgpuAtlasTextures {
         &mut self,
         size: Size<DevicePixels>,
         texture_kind: AtlasTextureKind,
+        is_image: bool,
     ) -> Option<AtlasTile> {
+        let max_texture_size = self.max_texture_size as i32;
+        if size.width.0 <= 0
+            || size.height.0 <= 0
+            || size.width.0 > max_texture_size
+            || size.height.0 > max_texture_size
         {
+            return None;
+        }
+
+        let dedicated = is_dedicated_size(size);
+        if !dedicated {
             let textures = &mut self.storage[texture_kind];
 
             if let Some(tile) = textures
                 .iter_mut()
                 .rev()
+                .filter(|texture| !texture.dedicated && texture.is_image == is_image)
                 .find_map(|texture| texture.allocate(size))
             {
                 return Some(tile);
@@ -192,7 +232,7 @@ impl WgpuAtlasTextures {
         if !crate::fast::atlas::fits(size, self.max_texture_size) {
             return None;
         }
-        let texture = self.push_texture(size, texture_kind);
+        let texture = self.push_texture(size, texture_kind, dedicated, is_image);
         texture.allocate(size)
     }
 
@@ -200,23 +240,32 @@ impl WgpuAtlasTextures {
         &mut self,
         min_size: Size<DevicePixels>,
         kind: AtlasTextureKind,
+        dedicated: bool,
+        is_image: bool,
     ) -> &mut WgpuAtlasTexture {
-        const DEFAULT_ATLAS_SIZE: Size<DevicePixels> = Size {
-            width: DevicePixels(1024),
-            height: DevicePixels(1024),
-        };
         let max_texture_size = self.max_texture_size as i32;
         let max_atlas_size = Size {
             width: DevicePixels(max_texture_size),
             height: DevicePixels(max_texture_size),
         };
 
-        let size = min_size.min(&max_atlas_size).max(&DEFAULT_ATLAS_SIZE);
+        let size = if dedicated {
+            min_size.min(&max_atlas_size)
+        } else {
+            DEFAULT_ATLAS_SIZE.min(&max_atlas_size)
+        };
         let format = match kind {
             AtlasTextureKind::Monochrome if !self.gles2 => wgpu::TextureFormat::R8Unorm,
             AtlasTextureKind::Monochrome => wgpu::TextureFormat::Rgba8Unorm,
             AtlasTextureKind::Subpixel | AtlasTextureKind::Polychrome => self.color_texture_format,
         };
+        let bytes_per_pixel = match format {
+            wgpu::TextureFormat::R8Unorm => 1usize,
+            _ => 4usize,
+        };
+        let byte_size = (size.width.0 as usize)
+            .saturating_mul(size.height.0 as usize)
+            .saturating_mul(bytes_per_pixel);
 
         let texture = self.device.create_texture(&wgpu::TextureDescriptor {
             label: Some("atlas"),
@@ -230,6 +279,7 @@ impl WgpuAtlasTextures {
             dimension: wgpu::TextureDimension::D2,
             format,
             usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+            texture_binding_view_dimension: None,
             view_formats: &[],
         });
 
@@ -246,6 +296,9 @@ impl WgpuAtlasTextures {
                 kind,
             },
             generation,
+            dedicated,
+            is_image,
+            byte_size,
             allocator: BucketedAtlasAllocator::new(device_size_to_etagere(size)),
             format,
             texture,
@@ -364,6 +417,9 @@ impl WgpuAtlasStorage {
 struct WgpuAtlasTexture {
     id: AtlasTextureId,
     generation: u64,
+    dedicated: bool,
+    is_image: bool,
+    byte_size: usize,
     allocator: BucketedAtlasAllocator,
     texture: wgpu::Texture,
     view: wgpu::TextureView,
@@ -373,6 +429,9 @@ struct WgpuAtlasTexture {
 
 impl WgpuAtlasTexture {
     fn allocate(&mut self, size: Size<DevicePixels>) -> Option<AtlasTile> {
+        if !self.dedicated && self.live_atlas_keys >= MAX_PACKED_TILES_PER_TEXTURE {
+            return None;
+        }
         let allocation = self.allocator.allocate(device_size_to_etagere(size))?;
         let tile = AtlasTile {
             texture_id: self.id,

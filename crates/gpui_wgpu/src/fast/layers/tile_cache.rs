@@ -8,8 +8,8 @@
 //! of the previous generation stays as it is. A tile the cache has missed a
 //! generation of could have changed in it, so it is rasterized again.
 
-use gpui_util::collections::{FxHashMap, FxHashSet};
 use gpui::{LayerKey, SceneLayers, TileCoord};
+use gpui_util::collections::{FxHashMap, FxHashSet};
 
 use crate::fast::frame::FrameTarget;
 
@@ -325,6 +325,7 @@ fn create_tile_texture(
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT
             | wgpu::TextureUsages::TEXTURE_BINDING
             | wgpu::TextureUsages::COPY_SRC,
+        texture_binding_view_dimension: None,
         view_formats: &[],
     });
     let view = texture.create_view(&wgpu::TextureViewDescriptor::default());

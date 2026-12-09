@@ -2713,7 +2713,7 @@ version = "0.7.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8b2dc9b873cd1a8adb80aa5dcef9a8205f781a8a313d5ffb867248cb3bcb764"
 dependencies = [
- "parking_lot 0.12.5",
+ "parking_lot",
  "tracing",
 ]
 
@@ -2981,7 +2981,7 @@ dependencies = [
  "log",
  "presser",
  "thiserror 2.0.21",
- "windows 0.62.2",
+ "windows 0.61.3",
 ]
 
 [[package]]
@@ -3016,7 +3016,6 @@ dependencies = [
  "backtrace",
  "bench_metrics",
  "bitflags 2.13.2",
- "collections",
  "criterion",
  "derive_more 2.1.1",
  "dioxus-cli-config",
@@ -3050,7 +3049,7 @@ dependencies = [
  "objc2-core-video",
  "objc2-metal 0.3.2",
  "parking",
- "parking_lot 0.12.5",
+ "parking_lot",
  "pin-project",
  "pollster 0.4.0",
  "postage",
@@ -3074,8 +3073,8 @@ dependencies = [
  "strum",
  "subsecond",
  "sum_tree",
- "thiserror 2.0.21",
  "taffy 0.16.1",
+ "thiserror 2.0.21",
  "tiny-skia-path 0.12.0",
  "ttf-parser",
  "unicode-segmentation",
@@ -3130,7 +3129,7 @@ dependencies = [
  "objc2-core-foundation",
  "objc2-core-video",
  "parking",
- "parking_lot 0.12.5",
+ "parking_lot",
  "pin-project",
  "pollster 0.4.0",
  "postage",
@@ -3188,7 +3187,7 @@ dependencies = [
  "metal",
  "objc",
  "objc2 0.6.5",
- "parking_lot 0.12.5",
+ "parking_lot",
 ]
 
 [[package]]
@@ -3227,7 +3226,7 @@ dependencies = [
  "http",
  "http-body",
  "log",
- "parking_lot 0.12.5",
+ "parking_lot",
  "serde",
  "serde_json",
  "serde_urlencoded",
@@ -3261,7 +3260,7 @@ dependencies = [
  "notify-rust",
  "oo7",
  "open",
- "parking_lot 0.12.5",
+ "parking_lot",
  "raw-window-handle",
  "smallvec",
  "smol",
@@ -3318,7 +3317,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "objc2-screen-capture-kit",
  "objc2-user-notifications",
- "parking_lot 0.12.5",
+ "parking_lot",
  "pathfinder_geometry",
  "raw-window-handle",
  "semver",
@@ -3409,7 +3408,7 @@ dependencies = [
  "chrono",
  "flume 0.12.0",
  "futures",
- "parking_lot 0.12.5",
+ "parking_lot",
  "rand 0.9.5",
  "wasm_thread 0.3.3 (registry+https://github.com/rust-lang/crates.io-index)",
  "web-time",
@@ -3483,7 +3482,7 @@ dependencies = [
  "gpui-pre-wgpu",
  "js-sys",
  "log",
- "parking_lot 0.12.5",
+ "parking_lot",
  "raw-window-handle",
  "smallvec",
  "unicode-properties",
@@ -3519,7 +3518,7 @@ dependencies = [
  "gpui-pre-util",
  "itertools 0.14.0",
  "log",
- "parking_lot 0.12.5",
+ "parking_lot",
  "profiling",
  "raw-window-handle",
  "smallvec",
@@ -3549,7 +3548,7 @@ dependencies = [
  "image",
  "itertools 0.14.0",
  "log",
- "parking_lot 0.12.5",
+ "parking_lot",
  "rand 0.9.5",
  "raw-window-handle",
  "smallvec",
@@ -3598,7 +3597,6 @@ dependencies = [
  "async-task",
  "block2 0.6.2",
  "cbindgen",
- "collections",
  "core-foundation 0.10.1",
  "core-foundation-sys",
  "core-graphics 0.24.0",
@@ -3621,7 +3619,7 @@ dependencies = [
  "objc2-metal 0.3.2",
  "objc2-quartz-core 0.3.2",
  "objc2-security",
- "parking_lot 0.12.5",
+ "parking_lot",
  "pathfinder_geometry",
  "smallvec",
  "thiserror 2.0.21",
@@ -3661,7 +3659,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "objc2-quartz-core 0.3.2",
  "objc2-ui-kit",
- "parking_lot 0.12.5",
+ "parking_lot",
  "raw-window-handle",
  "slotmap",
  "uuid",
@@ -3690,7 +3688,7 @@ dependencies = [
  "notify-rust",
  "oo7",
  "open",
- "parking_lot 0.12.5",
+ "parking_lot",
  "raw-window-handle",
  "smallvec",
  "smol",
@@ -3717,7 +3715,6 @@ dependencies = [
  "accesskit_macos",
  "anyhow",
  "block2 0.6.2",
- "collections",
  "core-foundation 0.10.1",
  "core-foundation-sys",
  "core-graphics 0.24.0",
@@ -3740,7 +3737,7 @@ dependencies = [
  "objc2-screen-capture-kit",
  "objc2-uniform-type-identifiers",
  "objc2-user-notifications",
- "parking_lot 0.12.5",
+ "parking_lot",
  "raw-window-handle",
  "scheduler",
  "semver",
@@ -3782,7 +3779,7 @@ dependencies = [
  "serde_json",
  "smol",
  "webview2-com 0.39.1",
- "wgpu 30.0.0",
+ "wgpu 31.0.0",
  "windows 0.62.2",
 ]
 
@@ -3818,7 +3815,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "log",
- "rustc-hash 2.1.1",
+ "rustc-hash 2.1.3",
  "which",
 ]
 
@@ -3836,7 +3833,7 @@ dependencies = [
  "http_client",
  "js-sys",
  "log",
- "parking_lot 0.12.5",
+ "parking_lot",
  "raw-window-handle",
  "scheduler",
  "smallvec",
@@ -3866,7 +3863,7 @@ dependencies = [
  "itertools 0.14.0",
  "js-sys",
  "log",
- "naga 30.0.0 (git+https://github.com/ThatzOkay/wgpu?rev=399c0ec9376d9be6dec7db34815b63dd22bff70c)",
+ "naga 31.0.0 (git+https://github.com/ThatzOkay/wgpu?rev=9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326)",
  "parking_lot",
  "profiling",
  "raw-window-handle",
@@ -3878,7 +3875,7 @@ dependencies = [
  "unicode-bidi",
  "unicode-segmentation",
  "web-sys",
- "wgpu 30.0.0",
+ "wgpu 31.0.0",
  "zed-font-kit 0.14.1-zed (git+https://github.com/zed-industries/font-kit?rev=94b0f28166665e8fd2f53ff6d268a14955c82269)",
 ]
 
@@ -3897,7 +3894,7 @@ dependencies = [
  "image",
  "itertools 0.14.0",
  "log",
- "parking_lot 0.12.5",
+ "parking_lot",
  "rand 0.9.5",
  "raw-window-handle",
  "scheduler",
@@ -4186,7 +4183,7 @@ dependencies = [
  "http",
  "http-body",
  "log",
- "parking_lot 0.12.5",
+ "parking_lot",
  "serde",
  "serde_json",
  "serde_urlencoded",
@@ -4288,7 +4285,7 @@ dependencies = [
  "js-sys",
  "log",
  "wasm-bindgen",
- "windows-core 0.62.2",
+ "windows-core 0.61.2",
 ]
 
 [[package]]
@@ -5060,15 +5057,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "lock_api"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "65d91b22da179613dcf4d6ec8349563f52a363f6849e03b00dd0a185ec4a59af"
-dependencies = [
- "scopeguard",
-]
-
-[[package]]
 name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5461,32 +5449,8 @@ dependencies = [
 
 [[package]]
 name = "naga"
-version = "30.0.0"
-source = "git+https://github.com/ThatzOkay/wgpu?rev=399c0ec9376d9be6dec7db34815b63dd22bff70c"
-dependencies = [
- "arrayvec",
- "bit-set 0.11.1",
- "bitflags 2.13.1",
- "cfg-if",
- "cfg_aliases",
- "codespan-reporting",
- "half",
- "hashbrown 0.17.1",
- "indexmap",
- "libm",
- "log",
- "naga-types 30.0.0 (git+https://github.com/ThatzOkay/wgpu?rev=399c0ec9376d9be6dec7db34815b63dd22bff70c)",
- "num-traits",
- "once_cell",
- "rustc-hash 1.1.0",
- "thiserror 2.0.17",
- "unicode-ident",
-]
-
-[[package]]
-name = "naga"
-version = "30.0.0"
-source = "git+https://github.com/ThatzOkay/wgpu#431a60800cb8a2a70050a795212bea6ab7e14d9a"
+version = "31.0.0"
+source = "git+https://github.com/ThatzOkay/wgpu?rev=9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326#9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326"
 dependencies = [
  "arrayvec",
  "bit-set 0.11.1",
@@ -5499,7 +5463,31 @@ dependencies = [
  "indexmap",
  "libm",
  "log",
- "naga-types 30.0.0 (git+https://github.com/ThatzOkay/wgpu)",
+ "naga-types 31.0.0 (git+https://github.com/ThatzOkay/wgpu?rev=9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326)",
+ "num-traits",
+ "once_cell",
+ "rustc-hash 1.1.0",
+ "thiserror 2.0.21",
+ "unicode-ident",
+]
+
+[[package]]
+name = "naga"
+version = "31.0.0"
+source = "git+https://github.com/ThatzOkay/wgpu#9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326"
+dependencies = [
+ "arrayvec",
+ "bit-set 0.11.1",
+ "bitflags 2.13.2",
+ "cfg-if",
+ "cfg_aliases",
+ "codespan-reporting",
+ "half",
+ "hashbrown 0.17.2",
+ "indexmap",
+ "libm",
+ "log",
+ "naga-types 31.0.0 (git+https://github.com/ThatzOkay/wgpu)",
  "num-traits",
  "once_cell",
  "rustc-hash 1.1.0",
@@ -5510,19 +5498,19 @@ dependencies = [
 
 [[package]]
 name = "naga-types"
-version = "30.0.0"
-source = "git+https://github.com/ThatzOkay/wgpu?rev=399c0ec9376d9be6dec7db34815b63dd22bff70c"
+version = "31.0.0"
+source = "git+https://github.com/ThatzOkay/wgpu?rev=9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326#9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326"
 dependencies = [
- "hashbrown 0.17.1",
+ "bytemuck",
+ "hashbrown 0.17.2",
  "indexmap",
  "rustc-hash 1.1.0",
- "thiserror 2.0.17",
 ]
 
 [[package]]
 name = "naga-types"
-version = "30.0.0"
-source = "git+https://github.com/ThatzOkay/wgpu#431a60800cb8a2a70050a795212bea6ab7e14d9a"
+version = "31.0.0"
+source = "git+https://github.com/ThatzOkay/wgpu#9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326"
 dependencies = [
  "bytemuck",
  "hashbrown 0.17.2",
@@ -5810,7 +5798,7 @@ version = "0.7.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "680998035259dcfcafe653688bf2aa6d3e2dc05e98be6ab46afb089dc84f1df8"
 dependencies = [
- "proc-macro-crate 3.5.0",
+ "proc-macro-crate 1.3.1",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -6370,18 +6358,8 @@ version = "0.12.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "93857453250e3077bd71ff98b6a65ea6621a19bb0f559a85248955ac12c45a1a"
 dependencies = [
- "lock_api 0.4.14",
- "parking_lot_core 0.9.12",
-]
-
-[[package]]
-name = "parking_lot"
-version = "0.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a9cf937ca4e1d0b7578784559063422fc39ae7c5a00f02471f2614d5486fd226"
-dependencies = [
- "lock_api 0.5.0",
- "parking_lot_core 0.10.0",
+ "lock_api",
+ "parking_lot_core",
 ]
 
 [[package]]
@@ -6392,19 +6370,7 @@ checksum = "2621685985a2ebf1c516881c026032ac7deafcda1a2c9b7850dc81e3dfcb64c1"
 dependencies = [
  "cfg-if",
  "libc",
- "redox_syscall 0.5.18",
- "smallvec",
- "windows-link 0.2.1",
-]
-
-[[package]]
-name = "parking_lot_core"
-version = "0.10.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9cfff060068cc18aa7815010fcaf80c68c7fb9e85fc7f5c0f9bf142c21d19826"
-dependencies = [
- "libc",
- "redox_syscall 0.9.5",
+ "redox_syscall",
  "smallvec",
  "windows-link 0.2.1",
 ]
@@ -6843,7 +6809,7 @@ dependencies = [
  "crossbeam-queue",
  "futures",
  "log",
- "parking_lot 0.12.5",
+ "parking_lot",
  "pin-project",
  "pollster 0.2.5",
  "static_assertions",
@@ -7439,15 +7405,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "redox_syscall"
-version = "0.9.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "580c875845b41ecb1564ad1ae4703044cef774145e3d7a94dc2b3fa7c97868fd"
-dependencies = [
- "bitflags 2.13.2",
-]
-
-[[package]]
 name = "redox_users"
 version = "0.4.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7857,7 +7814,7 @@ dependencies = [
  "backtrace",
  "flume 0.12.0",
  "futures",
- "parking_lot 0.12.5",
+ "parking_lot",
  "rand 0.9.5",
  "wasm_thread 0.3.3 (git+https://github.com/zed-industries/wasm_thread?rev=0cf96c7708dfb97ccf3da50347e25edcf75d6937)",
  "web-time",
@@ -8343,7 +8300,7 @@ version = "0.9.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3763264f6b73151db08c50ff20d7d8a0b8796e021cdea7ceedad07b80155fa0e"
 dependencies = [
- "lock_api 0.4.14",
+ "lock_api",
 ]
 
 [[package]]
@@ -8352,7 +8309,7 @@ version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "023a211cb3138dbc438680b32560ad89f699977624c9f8dbb95a47d5b4c07dd3"
 dependencies = [
- "lock_api 0.4.14",
+ "lock_api",
 ]
 
 [[package]]
@@ -8426,7 +8383,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bf776ba3fa74f83bf4b63c3dcbbf82173db2632ed8452cb2d891d33f459de70f"
 dependencies = [
  "new_debug_unreachable",
- "parking_lot 0.12.5",
+ "parking_lot",
  "phf_shared 0.11.3",
  "precomputed-hash",
  "serde",
@@ -8751,7 +8708,7 @@ version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0540afe6467b1fe9ac55f748212d517f3ae349e77c00aaafb3e57095576c2c8b"
 dependencies = [
- "rustc-hash 2.1.1",
+ "rustc-hash 2.1.3",
  "serde",
  "slotmap",
  "smallvec",
@@ -8810,7 +8767,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
@@ -9308,7 +9265,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ab27f167b093214c68413a2e0bcd318f0591af475597405ff68138ba0a433379"
 dependencies = [
  "cc",
- "windows-targets 0.52.6",
+ "windows-targets 0.48.5",
 ]
 
 [[package]]
@@ -10098,7 +10055,7 @@ dependencies = [
  "js-sys",
  "log",
  "naga 29.0.4",
- "parking_lot 0.12.5",
+ "parking_lot",
  "portable-atomic",
  "profiling",
  "raw-window-handle",
@@ -10114,8 +10071,8 @@ dependencies = [
 
 [[package]]
 name = "wgpu"
-version = "30.0.0"
-source = "git+https://github.com/ThatzOkay/wgpu#431a60800cb8a2a70050a795212bea6ab7e14d9a"
+version = "31.0.0"
+source = "git+https://github.com/ThatzOkay/wgpu#9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326"
 dependencies = [
  "arrayvec",
  "bitflags 2.13.2",
@@ -10127,7 +10084,7 @@ dependencies = [
  "hashbrown 0.17.2",
  "js-sys",
  "log",
- "naga 30.0.0 (git+https://github.com/ThatzOkay/wgpu)",
+ "naga 31.0.0 (git+https://github.com/ThatzOkay/wgpu)",
  "profiling",
  "raw-window-handle",
  "smallvec",
@@ -10135,10 +10092,10 @@ dependencies = [
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
- "wgpu-core 30.0.0",
- "wgpu-hal 30.0.0",
+ "wgpu-core 31.0.0",
+ "wgpu-hal 31.0.0",
  "wgpu-sync",
- "wgpu-types 30.0.0",
+ "wgpu-types 31.0.0",
 ]
 
 [[package]]
@@ -10159,7 +10116,7 @@ dependencies = [
  "log",
  "naga 29.0.4",
  "once_cell",
- "parking_lot 0.12.5",
+ "parking_lot",
  "portable-atomic",
  "profiling",
  "raw-window-handle",
@@ -10177,8 +10134,8 @@ dependencies = [
 
 [[package]]
 name = "wgpu-core"
-version = "30.0.0"
-source = "git+https://github.com/ThatzOkay/wgpu#431a60800cb8a2a70050a795212bea6ab7e14d9a"
+version = "31.0.0"
+source = "git+https://github.com/ThatzOkay/wgpu#9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326"
 dependencies = [
  "arrayvec",
  "bit-set 0.11.1",
@@ -10190,8 +10147,8 @@ dependencies = [
  "hashbrown 0.17.2",
  "indexmap",
  "log",
- "naga 30.0.0 (git+https://github.com/ThatzOkay/wgpu)",
- "naga-types 30.0.0 (git+https://github.com/ThatzOkay/wgpu)",
+ "naga 31.0.0 (git+https://github.com/ThatzOkay/wgpu)",
+ "naga-types 31.0.0 (git+https://github.com/ThatzOkay/wgpu)",
  "num-traits",
  "profiling",
  "raw-window-handle",
@@ -10199,15 +10156,15 @@ dependencies = [
  "scopeguard",
  "smallvec",
  "thiserror 2.0.21",
- "wgpu-core-deps-apple 30.0.0",
- "wgpu-core-deps-emscripten 30.0.0",
+ "wgpu-core-deps-apple 31.0.0",
+ "wgpu-core-deps-emscripten 31.0.0",
  "wgpu-core-deps-linux-android-bsd",
- "wgpu-core-deps-wasm 30.0.0",
+ "wgpu-core-deps-wasm 31.0.0",
  "wgpu-core-deps-windows",
- "wgpu-hal 30.0.0",
- "wgpu-naga-bridge 30.0.0",
+ "wgpu-hal 31.0.0",
+ "wgpu-naga-bridge 31.0.0",
  "wgpu-sync",
- "wgpu-types 30.0.0",
+ "wgpu-types 31.0.0",
 ]
 
 [[package]]
@@ -10221,10 +10178,10 @@ dependencies = [
 
 [[package]]
 name = "wgpu-core-deps-apple"
-version = "30.0.0"
-source = "git+https://github.com/ThatzOkay/wgpu#431a60800cb8a2a70050a795212bea6ab7e14d9a"
+version = "31.0.0"
+source = "git+https://github.com/ThatzOkay/wgpu#9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326"
 dependencies = [
- "wgpu-hal 30.0.0",
+ "wgpu-hal 31.0.0",
 ]
 
 [[package]]
@@ -10238,18 +10195,18 @@ dependencies = [
 
 [[package]]
 name = "wgpu-core-deps-emscripten"
-version = "30.0.0"
-source = "git+https://github.com/ThatzOkay/wgpu#431a60800cb8a2a70050a795212bea6ab7e14d9a"
+version = "31.0.0"
+source = "git+https://github.com/ThatzOkay/wgpu#9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326"
 dependencies = [
- "wgpu-hal 30.0.0",
+ "wgpu-hal 31.0.0",
 ]
 
 [[package]]
 name = "wgpu-core-deps-linux-android-bsd"
-version = "30.0.0"
-source = "git+https://github.com/ThatzOkay/wgpu#431a60800cb8a2a70050a795212bea6ab7e14d9a"
+version = "31.0.0"
+source = "git+https://github.com/ThatzOkay/wgpu#9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326"
 dependencies = [
- "wgpu-hal 30.0.0",
+ "wgpu-hal 31.0.0",
 ]
 
 [[package]]
@@ -10263,18 +10220,18 @@ dependencies = [
 
 [[package]]
 name = "wgpu-core-deps-wasm"
-version = "30.0.0"
-source = "git+https://github.com/ThatzOkay/wgpu#431a60800cb8a2a70050a795212bea6ab7e14d9a"
+version = "31.0.0"
+source = "git+https://github.com/ThatzOkay/wgpu#9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326"
 dependencies = [
- "wgpu-hal 30.0.0",
+ "wgpu-hal 31.0.0",
 ]
 
 [[package]]
 name = "wgpu-core-deps-windows"
-version = "30.0.0"
-source = "git+https://github.com/ThatzOkay/wgpu#431a60800cb8a2a70050a795212bea6ab7e14d9a"
+version = "31.0.0"
+source = "git+https://github.com/ThatzOkay/wgpu#9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326"
 dependencies = [
- "wgpu-hal 30.0.0",
+ "wgpu-hal 31.0.0",
 ]
 
 [[package]]
@@ -10320,7 +10277,7 @@ dependencies = [
  "objc2-quartz-core 0.3.2",
  "once_cell",
  "ordered-float",
- "parking_lot 0.12.5",
+ "parking_lot",
  "portable-atomic",
  "portable-atomic-util",
  "profiling",
@@ -10342,8 +10299,8 @@ dependencies = [
 
 [[package]]
 name = "wgpu-hal"
-version = "30.0.0"
-source = "git+https://github.com/ThatzOkay/wgpu#431a60800cb8a2a70050a795212bea6ab7e14d9a"
+version = "31.0.0"
+source = "git+https://github.com/ThatzOkay/wgpu#9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326"
 dependencies = [
  "android_system_properties",
  "arrayvec",
@@ -10363,8 +10320,8 @@ dependencies = [
  "libc",
  "libloading",
  "log",
- "naga 30.0.0 (git+https://github.com/ThatzOkay/wgpu)",
- "naga-types 30.0.0 (git+https://github.com/ThatzOkay/wgpu)",
+ "naga 31.0.0 (git+https://github.com/ThatzOkay/wgpu)",
+ "naga-types 31.0.0 (git+https://github.com/ThatzOkay/wgpu)",
  "ndk-sys",
  "objc2 0.6.5",
  "objc2-core-foundation",
@@ -10385,9 +10342,9 @@ dependencies = [
  "wasm-bindgen",
  "wayland-sys",
  "web-sys",
- "wgpu-naga-bridge 30.0.0",
+ "wgpu-naga-bridge 31.0.0",
  "wgpu-sync",
- "wgpu-types 30.0.0",
+ "wgpu-types 31.0.0",
  "windows 0.62.2",
  "windows-core 0.62.2",
  "windows-result 0.4.1",
@@ -10405,22 +10362,22 @@ dependencies = [
 
 [[package]]
 name = "wgpu-naga-bridge"
-version = "30.0.0"
-source = "git+https://github.com/ThatzOkay/wgpu#431a60800cb8a2a70050a795212bea6ab7e14d9a"
+version = "31.0.0"
+source = "git+https://github.com/ThatzOkay/wgpu#9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326"
 dependencies = [
- "naga 30.0.0 (git+https://github.com/ThatzOkay/wgpu)",
- "wgpu-types 30.0.0",
+ "naga 31.0.0 (git+https://github.com/ThatzOkay/wgpu)",
+ "wgpu-types 31.0.0",
 ]
 
 [[package]]
 name = "wgpu-sync"
-version = "30.0.0"
-source = "git+https://github.com/ThatzOkay/wgpu#431a60800cb8a2a70050a795212bea6ab7e14d9a"
+version = "31.0.0"
+source = "git+https://github.com/ThatzOkay/wgpu#9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326"
 dependencies = [
  "cfg-if",
- "lock_api 0.5.0",
+ "lock_api",
  "once_cell",
- "parking_lot 0.13.0",
+ "parking_lot",
  "portable-atomic",
  "portable-atomic-util",
 ]
@@ -10441,15 +10398,15 @@ dependencies = [
 
 [[package]]
 name = "wgpu-types"
-version = "30.0.0"
-source = "git+https://github.com/ThatzOkay/wgpu#431a60800cb8a2a70050a795212bea6ab7e14d9a"
+version = "31.0.0"
+source = "git+https://github.com/ThatzOkay/wgpu#9bc7d5dbb3add7d377eaa8f7f5692bf1f5ee8326"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
  "js-sys",
  "log",
  "macro_rules_attribute",
- "naga-types 30.0.0 (git+https://github.com/ThatzOkay/wgpu)",
+ "naga-types 31.0.0 (git+https://github.com/ThatzOkay/wgpu)",
  "raw-window-handle",
  "static_assertions",
  "web-sys",
@@ -10486,7 +10443,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.48.0",
 ]
 
 [[package]]
@@ -10537,7 +10494,7 @@ source = "git+https://github.com/zed-industries/windows-capture.git?rev=f0d6c1b6
 dependencies = [
  "clap",
  "ctrlc",
- "parking_lot 0.12.5",
+ "parking_lot",
  "rayon",
  "thiserror 2.0.21",
  "windows 0.61.3",

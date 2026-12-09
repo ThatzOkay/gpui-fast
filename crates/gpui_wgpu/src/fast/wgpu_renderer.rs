@@ -653,6 +653,7 @@ impl WgpuRendererCore {
             dimension: wgpu::TextureDimension::D2,
             format: wgpu::TextureFormat::Rgba32Uint,
             usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+            texture_binding_view_dimension: None,
             view_formats: &[],
         });
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
@@ -1740,6 +1741,7 @@ impl WgpuHeadlessRenderer {
                 dimension: wgpu::TextureDimension::D2,
                 format: self.core.target_format,
                 usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+                texture_binding_view_dimension: None,
                 view_formats: &[],
             });
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
@@ -1841,7 +1843,8 @@ impl WgpuHeadlessRenderer {
             .core
             .resources
             .queue
-            .submit(std::iter::once(encoder.finish()));
+            .submit(std::iter::once(encoder.finish()))
+            .expect("one readback command buffer is submitted");
         let (sender, receiver) = std::sync::mpsc::channel();
         readback_buffer
             .slice(..)
@@ -1967,13 +1970,12 @@ impl RenderingParameters {
 #[cfg(test)]
 mod tests {
     use super::{
-        Bounds, Point, STORAGE_BUFFER_SHADERS, SUBPIXEL_SHADERS, WEBGL_SHADERS,
-        WgpuHeadlessRenderer, WgpuRendererCore,
+        Bounds, STORAGE_BUFFER_SHADERS, SUBPIXEL_SHADERS, WEBGL_SHADERS, WgpuHeadlessRenderer,
     };
     use gpui::{
         BorderStyle, ColorSpace, ContentMask, Corners, Edges, Hsla, MonochromeSprite, PathCurve,
-        PathPaint, PathTile, PolychromeSprite, Quad, Shadow, Size, SubpixelSprite, Underline,
-        linear_color_stop, linear_gradient,
+        PathPaint, PathTile, Point, PolychromeSprite, Quad, Shadow, Size, SubpixelSprite,
+        Underline, linear_color_stop, linear_gradient,
     };
     #[cfg(target_os = "linux")]
     use gpui::{DevicePixels, PlatformHeadlessRenderer, Scene};
@@ -2236,7 +2238,12 @@ mod tests {
             },
         };
 
-        let bytes = unsafe { WgpuRendererCore::instance_bytes(std::slice::from_ref(&quad)) };
+        let bytes = unsafe {
+            std::slice::from_raw_parts(
+                std::ptr::from_ref(&quad).cast::<u8>(),
+                std::mem::size_of_val(&quad),
+            )
+        };
         let words: &[u32] = bytemuck::cast_slice(bytes);
         assert_eq!(
             words,
