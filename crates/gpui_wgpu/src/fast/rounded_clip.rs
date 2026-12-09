@@ -204,6 +204,7 @@ pub(crate) fn texture(
         dimension: wgpu::TextureDimension::D2,
         format,
         usage: wgpu::TextureUsages::COPY_DST | wgpu::TextureUsages::TEXTURE_BINDING,
+        texture_binding_view_dimension: None,
         view_formats: &[],
     })
 }
@@ -214,17 +215,6 @@ pub(crate) fn pipeline_layouts<'a>(
 ) {
     layouts.resize(3, None);
     layouts.push(Some(&all.fast_rounded_clip.layout));
-}
-
-pub(crate) fn bind_unmasked(
-    pass: &mut wgpu::RenderPass<'_>,
-    resources: &crate::wgpu_renderer::WgpuResources,
-) {
-    pass.set_bind_group(
-        3,
-        &resources.bind_group_layouts.fast_rounded_clip.unmasked,
-        &[0],
-    );
 }
 
 pub(crate) fn shader_source(source: &str) -> wgpu::ShaderSource<'static> {

@@ -622,7 +622,10 @@ fn record(
             graph,
         },
     );
-    target.queue.submit(std::iter::once(encoder.finish()))
+    target
+        .queue
+        .submit(std::iter::once(encoder.finish()))
+        .expect("one frame command buffer is submitted")
 }
 
 /// A scene to draw, where, and with what.

@@ -97,6 +97,7 @@ fn draw_other(
         dimension: wgpu::TextureDimension::D2,
         format,
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+        texture_binding_view_dimension: None,
         view_formats: &[],
     });
     core.render_frame(
@@ -134,7 +135,7 @@ fn draw_other(
     context
         .device
         .poll(wgpu::PollType::Wait {
-            submission_index: Some(submission),
+            submission_index: submission,
             timeout: Some(std::time::Duration::from_secs(10)),
         })
         .unwrap();
@@ -168,12 +169,13 @@ fn gpu_written_textures_are_owned_clipped_and_context_local(cx: &mut gpui::TestA
             .create_dynamic_texture(size(DevicePixels(16), DevicePixels(16)))
             .unwrap(),
     ));
+    let showcase_owner = Arc::downgrade(owner.as_ref().unwrap());
     let window = cx.update(|cx| {
-        cx.open_window(Default::default(), |_, cx| {
-            cx.new(|_| Showcase(Arc::downgrade(owner.as_ref().unwrap())))
+        cx.open_window(Default::default(), move |_, cx| {
+            cx.new(move |_| Showcase(showcase_owner))
         })
-        .unwrap()
     });
+    let window = cx.foreground_executor().block_test(window).unwrap();
     window
         .update(cx, |_, window, _| {
             owner.as_ref().unwrap().render(window, |view| {
@@ -277,6 +279,7 @@ fn uploaded_textures_update_subregions_and_stay_context_local(cx: &mut gpui::Tes
     let _guard = UPLOAD_PLATFORM_LOCK.lock();
     let (headless_ctx, _) = WgpuContext::new_headless().expect("GPU required");
     let mut renderer = WgpuHeadlessRenderer::new().expect("GPU required");
+    init(&headless_ctx);
     handle_device_lost(&headless_ctx);
     let (other, other_format) = WgpuContext::create_headless().expect("second GPU device");
     assert!(!Arc::ptr_eq(&other.device, &renderer.core.resources.device));
@@ -285,8 +288,8 @@ fn uploaded_textures_update_subregions_and_stay_context_local(cx: &mut gpui::Tes
         cx.open_window(Default::default(), |_, cx| {
             cx.new(|_| UploadedShowcase(None))
         })
-        .unwrap()
     });
+    let window = cx.foreground_executor().block_test(window).unwrap();
 
     // BGRA [255, 0, 0, 255] -> rendered RGBA [0, 0, 255, 255] (blue), with
     // non-zero row padding to exercise stride stripping end-to-end.
@@ -397,8 +400,8 @@ fn uploaded_textures_preserve_paused_and_partial_post_recovery_pixels(
         cx.open_window(Default::default(), |_, cx| {
             cx.new(|_| UploadedShowcase(None))
         })
-        .unwrap()
     });
+    let window = cx.foreground_executor().block_test(window).unwrap();
     let dimensions = size(DevicePixels(1536), DevicePixels(1024));
     let full = Bounds {
         origin: point(DevicePixels(0), DevicePixels(0)),

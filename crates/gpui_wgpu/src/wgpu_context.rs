@@ -445,6 +445,12 @@ impl WgpuContext {
             .contains(wgpu::Features::DUAL_SOURCE_BLENDING);
 
         let mut required_features = wgpu::Features::empty();
+        // Lets benchmarks measure frames on the GPU when the adapter supports it.
+        #[cfg(feature = "bench-support")]
+        {
+            required_features |= adapter.features()
+                & (wgpu::Features::TIMESTAMP_QUERY | wgpu::Features::PIPELINE_STATISTICS_QUERY);
+        }
         if dual_source_blending {
             required_features |= wgpu::Features::DUAL_SOURCE_BLENDING;
         } else {
@@ -460,21 +466,7 @@ impl WgpuContext {
         } else {
             wgpu::Limits::downlevel_defaults()
         };
-        let mut required_limits = base_limits
-            .using_resolution(adapter.limits())
-            .using_alignment(adapter.limits());
-        // A GL adapter can sit below even the WebGL2 defaults (the Tegra 3 allows 16 color
-        // attachment bytes per sample, the defaults ask for 32), and `request_device` then fails
-        // and the adapter is skipped. Ask for the limits it really has instead.
-        if adapter.get_info().backend == wgpu::Backend::Gl
-            && !required_limits.check_limits(&adapter.limits())
-        {
-            log::info!(
-                "GL adapter {:?} is below the baseline limits; requesting its own limits",
-                adapter.get_info().name
-            );
-            required_limits = adapter.limits();
-        }
+        let required_limits = crate::fast::wgpu_context::required_limits(adapter, base_limits);
 
         let (device, queue) = adapter
             .request_device(&wgpu::DeviceDescriptor {
@@ -689,13 +681,17 @@ impl WgpuContext {
         let (surface_config, _, _) =
             WgpuRenderer::surface_configuration(surface, adapter, &device, config)?;
         let error_scope = device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let out_of_memory_scope = device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
 
         surface.configure(&device, &surface_config);
 
-        let error = error_scope.pop().await;
+        let out_of_memory_error = out_of_memory_scope.pop().await;
+        let error = error_scope.pop().await.or(out_of_memory_error);
         if let Some(e) = error {
             anyhow::bail!("surface configuration failed: {e}");
         }
+
+        crate::fast::vertex_storage_probe::check(adapter, &device, surface_config.format).await?;
 
         Ok((
             device,
@@ -751,7 +747,7 @@ impl WgpuContext {
         Self::requires_texture_instance_data(&self.adapter)
     }
 
-    fn requires_texture_instance_data(adapter: &wgpu::Adapter) -> bool {
+    pub(crate) fn requires_texture_instance_data(adapter: &wgpu::Adapter) -> bool {
         if adapter.get_info().backend != wgpu::Backend::Gl {
             return false;
         }
