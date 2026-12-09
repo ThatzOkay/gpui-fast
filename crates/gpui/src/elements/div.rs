@@ -2945,7 +2945,17 @@ impl Interactivity {
             || self.scroll_offset.is_some()
             || self.drag_listener.is_some();
         let touch_listeners = mem::take(&mut self.touch_listeners);
-        if let Some(owner) = global_id.filter(|_| !touch_listeners.is_empty()) {
+        if handles_gestures {
+            let hitbox = hitbox.clone();
+            window.on_mouse_event(move |event: &TouchEvent, phase, window, _| {
+                if phase == DispatchPhase::Bubble
+                    && event.phase == TouchPhase::Started
+                    && hitbox.is_hovered(window)
+                {
+                    window.leave_touch_to_gestures(event.id);
+                }
+            })
+        } else if let Some(owner) = global_id.filter(|_| !touch_listeners.is_empty()) {
             let (hitbox, owner) = (hitbox.clone(), owner.clone());
             window.on_mouse_event(move |event: &TouchEvent, phase, window, cx| {
                 if phase != DispatchPhase::Bubble {
@@ -2959,16 +2969,6 @@ impl Interactivity {
                     for listener in touch_listeners.iter() {
                         listener(event, window, cx);
                     }
-                }
-            })
-        } else if handles_gestures {
-            let hitbox = hitbox.clone();
-            window.on_mouse_event(move |event: &TouchEvent, phase, window, _| {
-                if phase == DispatchPhase::Bubble
-                    && event.phase == TouchPhase::Started
-                    && hitbox.is_hovered(window)
-                {
-                    window.leave_touch_to_gestures(event.id);
                 }
             })
         }
