@@ -29,7 +29,7 @@ use crate::{
 };
 
 use crate::gestures::{GestureTuning, RecognizedTouchGesture, TouchGestureRecognizer};
-use crate::interactive::{TouchEvent, TouchId, TouchPhase};
+use crate::interactive::TouchEvent;
 use anyhow::{Context as _, Result, anyhow};
 use derive_more::{Deref, DerefMut};
 use futures::channel::oneshot;
@@ -1550,7 +1550,7 @@ pub struct Window {
     touch_prediction_enabled: bool,
     long_press_timer: Option<Task<()>>,
     /// Where each touch in progress goes, decided when it started.
-    touch_routes: FxHashMap<TouchId, TouchRoute>,
+    pub(crate) fast_touch_routes: crate::fast::touch::TouchRoutes,
     long_press_capture: Option<EntityId>,
     pub(crate) refreshing: bool,
     pub(crate) activation_observers: SingleSubscriberSet<AnyObserver>,
@@ -1832,20 +1832,6 @@ pub(crate) struct ElementStateBox {
     pub(crate) inner: Box<dyn Any>,
     #[cfg(debug_assertions)]
     pub(crate) type_name: &'static str,
-}
-
-/// Where one touch's events go. Decided while its [`TouchPhase::Started`] is
-/// dispatched: the first listener to decide wins, and bubble order visits the
-/// frontmost element first, so the deepest handler under the touch decides.
-#[derive(Clone, Debug, PartialEq)]
-enum TouchRoute {
-    /// Its started event is being dispatched and nobody has decided yet.
-    Deciding,
-    /// The gesture recognizer, which turns it into mouse and scroll events.
-    Gestures,
-    /// The element that claimed it: every later phase goes to its touch
-    /// listeners wherever it is drawn now, and no events are synthesized.
-    Claimed(GlobalElementId),
 }
 
 fn default_bounds(
@@ -2777,7 +2763,7 @@ impl Window {
             ),
             touch_prediction_enabled: true,
             long_press_timer: None,
-            touch_routes: FxHashMap::default(),
+            fast_touch_routes: crate::fast::touch::TouchRoutes::default(),
             long_press_capture: None,
             refreshing: false,
             activation_observers: SingleSubscriberSet::new(),
@@ -4128,41 +4114,6 @@ impl Window {
     /// Returns the hitbox that has captured the pointer, if any.
     pub fn captured_hitbox(&self) -> Option<HitboxId> {
         self.captured_hitbox
-    }
-
-    /// Claims a touch for `owner` while the touch's [`TouchPhase::Started`] is
-    /// dispatched, unless a deeper element decided first. Returns whether
-    /// `owner` now owns it: its later phases then reach the touch listeners
-    /// that check [`Window::touch_owner`], and never become mouse, click,
-    /// scroll or long-press events. `on_touch` does this for you.
-    pub fn claim_touch(&mut self, touch: TouchId, owner: &GlobalElementId) -> bool {
-        self.decide_touch(touch, TouchRoute::Claimed(owner.clone()));
-        self.touch_owner(touch) == Some(owner)
-    }
-
-    /// The element that claimed this touch with [`Window::claim_touch`], if any.
-    pub fn touch_owner(&self, touch: TouchId) -> Option<&GlobalElementId> {
-        match self.touch_routes.get(&touch) {
-            Some(TouchRoute::Claimed(owner)) => Some(owner),
-            Some(TouchRoute::Deciding | TouchRoute::Gestures) | None => None,
-        }
-    }
-
-    /// Leaves a touch to the gesture recognizer (taps, pans, long presses)
-    /// while the touch's [`TouchPhase::Started`] is dispatched, unless a deeper
-    /// element decided first. Call it from a `TouchEvent` listener of a custom
-    /// element that handles taps or scrolls itself, when the touch starts over
-    /// it: an ancestor's `on_touch` then cannot take the touch, as for a div
-    /// with `on_click` or `on_scroll` (which calls this for you).
-    pub fn leave_touch_to_gestures(&mut self, touch: TouchId) {
-        self.decide_touch(touch, TouchRoute::Gestures);
-    }
-
-    /// The one transition out of [`TouchRoute::Deciding`]; decided routes stay.
-    fn decide_touch(&mut self, touch: TouchId, decided: TouchRoute) {
-        if let Some(route @ TouchRoute::Deciding) = self.touch_routes.get_mut(&touch) {
-            *route = decided;
-        }
     }
 
     /// Captures the current long press for the given entity.
@@ -6898,28 +6849,7 @@ impl Window {
     /// dispatches whatever it resolves (scroll steps, synthesized taps)
     /// through the ordinary mouse-event path.
     fn dispatch_touch_event(&mut self, event: &TouchEvent, cx: &mut App) {
-        if event.phase == TouchPhase::Started {
-            self.touch_routes.insert(event.id, TouchRoute::Deciding);
-            // Hit-tested where the touch starts; the mouse stays where it was.
-            let mouse_position = mem::replace(&mut self.mouse_position, event.position);
-            self.dispatch_mouse_event(event, cx);
-            self.mouse_position = mouse_position;
-            self.decide_touch(event.id, TouchRoute::Gestures);
-        }
-        let claimed = match self.touch_routes.get(&event.id) {
-            Some(TouchRoute::Claimed(_)) => true,
-            Some(TouchRoute::Deciding | TouchRoute::Gestures) | None => false,
-        };
-        if claimed && event.phase != TouchPhase::Started {
-            self.dispatch_mouse_event(event, cx);
-        }
-        if matches!(event.phase, TouchPhase::Ended | TouchPhase::Cancelled) {
-            self.touch_routes.remove(&event.id);
-        }
-        if claimed {
-            if event.phase == TouchPhase::Ended {
-                self.draw_before_touch_release(cx);
-            }
+        if crate::fast::touch::dispatch_claimed_touch(self, event, cx) {
             return;
         }
         let mut event = event.clone();
@@ -6948,21 +6878,10 @@ impl Window {
             self.long_press_timer.take();
         }
         if tapped {
-            self.draw_before_touch_release(cx);
+            crate::fast::touch::draw_before_touch_release(self, cx);
         }
         if self.touch_gestures.has_momentum() {
             self.schedule_touch_momentum_tick();
-        }
-    }
-
-    /// The platform's touch-release handler may inspect the input handler
-    /// as soon as this dispatch returns (the web platform decides virtual
-    /// keyboard visibility there, inside the user gesture). Input handlers
-    /// are registered during draw, so draw now to make them reflect any
-    /// focus change a tap or a claimed touch's release just caused.
-    fn draw_before_touch_release(&mut self, cx: &mut App) {
-        if self.invalidator.is_dirty() {
-            self.draw(cx).clear(cx);
         }
     }
 
@@ -7053,7 +6972,7 @@ impl Window {
         });
     }
 
-    fn dispatch_mouse_event(&mut self, event: &dyn Any, cx: &mut App) {
+    pub(crate) fn dispatch_mouse_event(&mut self, event: &dyn Any, cx: &mut App) {
         crate::fast::dependencies::read_pointer(self);
         self.mouse_hit_test = crate::fast::pointer::hit_test(self, &self.rendered_frame);
 

@@ -14,6 +14,24 @@ use std::{cell::RefCell, rc::Rc};
 
 use crate::{GpuContext, WgpuContext};
 
+/// Uses a GL adapter's reported limits if it falls below the requested baseline.
+pub(crate) fn required_limits(adapter: &wgpu::Adapter, base_limits: wgpu::Limits) -> wgpu::Limits {
+    let adapter_limits = adapter.limits();
+    let mut required_limits = base_limits
+        .using_resolution(adapter_limits.clone())
+        .using_alignment(adapter_limits.clone());
+    if adapter.get_info().backend == wgpu::Backend::Gl
+        && !required_limits.check_limits(&adapter_limits)
+    {
+        log::info!(
+            "GL adapter {:?} is below the baseline limits; requesting its own limits",
+            adapter.get_info().name
+        );
+        required_limits = adapter_limits;
+    }
+    required_limits
+}
+
 thread_local! {
     /// The shared context slot of this thread's windows, noted by
     /// [`note_gpu_context`] when a window's renderer is created.

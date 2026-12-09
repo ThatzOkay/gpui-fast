@@ -425,7 +425,7 @@ impl Interactivity {
     ///
     /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
     pub fn on_touch(&mut self, listener: impl Fn(&TouchEvent, &mut Window, &mut App) + 'static) {
-        self.touch_listeners.push(Box::new(listener));
+        crate::fast::touch::register_interactivity_listener(self, listener);
     }
 
     /// Bind the given callback to back-navigation gestures that start over this element.
@@ -1646,7 +1646,7 @@ pub trait StatefulInteractiveElement: InteractiveElement {
     ///
     /// See [`Context::listener`](crate::Context::listener) to get access to a view's state from this callback.
     fn on_touch(mut self, listener: impl Fn(&TouchEvent, &mut Window, &mut App) + 'static) -> Self {
-        self.interactivity().on_touch(listener);
+        crate::fast::touch::register_interactivity_listener(self.interactivity(), listener);
         self
     }
 
@@ -1801,8 +1801,6 @@ pub(crate) type ScrollListener =
 
 pub(crate) type PinchListener =
     Box<dyn Fn(&PinchEvent, DispatchPhase, &Hitbox, &mut Window, &mut App) + 'static>;
-
-pub(crate) type TouchListener = Box<dyn Fn(&TouchEvent, &mut Window, &mut App) + 'static>;
 
 pub(crate) type BackGestureListener =
     Box<dyn Fn(&BackGestureEvent, DispatchPhase, &Hitbox, &mut Window, &mut App) + 'static>;
@@ -2305,7 +2303,7 @@ pub struct Interactivity {
     pub(crate) scroll_listeners: crate::fast::interactivity::LazyVec<ScrollListener>,
     pub(crate) pinch_listeners: crate::fast::interactivity::LazyVec<PinchListener>,
     pub(crate) back_gesture_listeners: crate::fast::interactivity::LazyVec<BackGestureListener>,
-    pub(crate) touch_listeners: crate::fast::interactivity::LazyVec<TouchListener>,
+    pub(crate) touch_listeners: crate::fast::touch::TouchListeners,
     pub(crate) key_down_listeners: crate::fast::interactivity::LazyVec<KeyDownListener>,
     pub(crate) key_up_listeners: crate::fast::interactivity::LazyVec<KeyUpListener>,
     pub(crate) modifiers_changed_listeners:
@@ -2581,7 +2579,7 @@ impl Interactivity {
             || !self.scroll_listeners.is_empty()
             || self.has_pinch_listeners()
             || !self.back_gesture_listeners.is_empty()
-            || !self.touch_listeners.is_empty()
+            || crate::fast::touch::has_listeners(&self.touch_listeners)
             || self.drag_listener.is_some()
             || !self.drop_listeners.is_empty()
             || !self.drag_over_styles.is_empty()
@@ -2752,8 +2750,9 @@ impl Interactivity {
                                                 );
                                             }
 
+                                            let fast_global_id = global_id;
                                             self.paint_mouse_listeners(
-                                                global_id,
+                                                fast_global_id,
                                                 hitbox,
                                                 element_state.as_mut(),
                                                 window,
@@ -2928,50 +2927,13 @@ impl Interactivity {
 
     fn paint_mouse_listeners(
         &mut self,
-        global_id: Option<&GlobalElementId>,
+        fast_global_id: Option<&GlobalElementId>,
         hitbox: &Hitbox,
         element_state: Option<&mut InteractiveElementState>,
         window: &mut Window,
         cx: &mut App,
     ) {
-        // Deepest wins, like Flutter's gesture arena: the frontmost element under a starting
-        // touch that handles touches, taps or scrolls decides where the touch goes (bubble order
-        // visits it first). To let another handler keep its touches, add it to this list.
-        let handles_gestures = !self.click_listeners.is_empty()
-            || !self.aux_click_listeners.is_empty()
-            || !self.mouse_down_listeners.is_empty()
-            || !self.mouse_up_listeners.is_empty()
-            || !self.scroll_listeners.is_empty()
-            || self.scroll_offset.is_some()
-            || self.drag_listener.is_some();
-        let touch_listeners = mem::take(&mut self.touch_listeners);
-        if handles_gestures {
-            let hitbox = hitbox.clone();
-            window.on_mouse_event(move |event: &TouchEvent, phase, window, _| {
-                if phase == DispatchPhase::Bubble
-                    && event.phase == TouchPhase::Started
-                    && hitbox.is_hovered(window)
-                {
-                    window.leave_touch_to_gestures(event.id);
-                }
-            })
-        } else if let Some(owner) = global_id.filter(|_| !touch_listeners.is_empty()) {
-            let (hitbox, owner) = (hitbox.clone(), owner.clone());
-            window.on_mouse_event(move |event: &TouchEvent, phase, window, cx| {
-                if phase != DispatchPhase::Bubble {
-                    return;
-                }
-                if event.phase == TouchPhase::Started && hitbox.is_hovered(window) {
-                    window.claim_touch(event.id, &owner);
-                }
-                // The claim, not a hit test, routes later phases: the element may have moved.
-                if window.touch_owner(event.id) == Some(&owner) {
-                    for listener in touch_listeners.iter() {
-                        listener(event, window, cx);
-                    }
-                }
-            })
-        }
+        crate::fast::touch::paint_listeners(self, fast_global_id, hitbox, window);
 
         let is_focused = self
             .tracked_focus_handle
@@ -5201,68 +5163,6 @@ mod tests {
         handle.scroll_to_active_item();
 
         assert_eq!(handle.offset().y, px(-25.));
-    }
-
-    struct TouchProbe {
-        seen: Rc<RefCell<Vec<String>>>,
-        with_click: bool,
-    }
-
-    impl Render for TouchProbe {
-        fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-            let (touches, clicks) = (self.seen.clone(), self.seen.clone());
-            let probe = div()
-                .id("probe")
-                .w(px(50.))
-                .h(px(50.))
-                .on_touch(move |event, _, _| {
-                    touches.borrow_mut().push(format!("{:?}", event.phase))
-                });
-            div().size_full().child(if self.with_click {
-                probe.on_click(move |_, _, _| clicks.borrow_mut().push("click".into()))
-            } else {
-                probe
-            })
-        }
-    }
-
-    #[crate::test]
-    fn on_touch_claims_touches_unless_the_element_also_clicks(cx: &mut TestAppContext) {
-        let touch = |phase, x: f32| {
-            TouchEvent {
-                id: TouchId(1),
-                phase,
-                position: point(px(x), px(10.)),
-                predicted_position: None,
-                force: None,
-            }
-            .to_platform_input()
-        };
-        let rows: [(&str, bool, f32, &[&str]); 3] = [
-            ("tap on_touch element", false, 10., &["Started", "Ended"]),
-            ("tap beside it", false, 75., &[]),
-            (
-                "on_click on the same element keeps the tap",
-                true,
-                10.,
-                &["click"],
-            ),
-        ];
-        for (name, with_click, x, expected) in rows {
-            let seen = Rc::new(RefCell::new(Vec::new()));
-            let window = cx.add_window({
-                let seen = seen.clone();
-                move |_, _| TouchProbe { seen, with_click }
-            });
-            for phase in [TouchPhase::Started, TouchPhase::Ended] {
-                cx.update_window(window.into(), |_, window, cx| {
-                    window.dispatch_event(touch(phase, x), cx);
-                    window.draw(cx).clear(cx);
-                })
-                .unwrap();
-            }
-            assert_eq!(*seen.borrow(), expected, "{name}");
-        }
     }
 
     #[test]

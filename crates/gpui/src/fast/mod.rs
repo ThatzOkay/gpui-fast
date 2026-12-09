@@ -50,6 +50,7 @@ pub(crate) mod splice;
 pub(crate) mod stats;
 pub(crate) mod text;
 pub(crate) mod text_style;
+pub(crate) mod touch;
 pub(crate) mod tracked_entities;
 pub(crate) mod truncation;
 
