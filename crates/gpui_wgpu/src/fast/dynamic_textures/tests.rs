@@ -105,7 +105,6 @@ fn draw_other(
         &target.create_view(&Default::default()),
         size(DevicePixels(side as i32), DevicePixels(side as i32)),
         wgpu::Color::BLACK,
-        None,
     )
     .unwrap();
     let stride = (side * 4).next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
@@ -136,7 +135,7 @@ fn draw_other(
     context
         .device
         .poll(wgpu::PollType::Wait {
-            submission_index: Some(submission),
+            submission_index: submission,
             timeout: Some(std::time::Duration::from_secs(10)),
         })
         .unwrap();
@@ -280,6 +279,7 @@ fn uploaded_textures_update_subregions_and_stay_context_local(cx: &mut gpui::Tes
     let _guard = UPLOAD_PLATFORM_LOCK.lock();
     let (headless_ctx, _) = WgpuContext::new_headless().expect("GPU required");
     let mut renderer = WgpuHeadlessRenderer::new().expect("GPU required");
+    init(&headless_ctx);
     handle_device_lost(&headless_ctx);
     let (other, other_format) = WgpuContext::create_headless().expect("second GPU device");
     assert!(!Arc::ptr_eq(&other.device, &renderer.core.resources.device));

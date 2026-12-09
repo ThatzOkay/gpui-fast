@@ -282,6 +282,7 @@ impl WgpuRenderer {
             )?),
         };
 
+        crate::fast::wgpu_context::note_gpu_context(&gpu_context);
         let atlas = Arc::new(WgpuAtlas::from_context(context));
 
         Self::new_internal(
@@ -332,14 +333,17 @@ impl WgpuRenderer {
         wgpu::CompositeAlphaMode,
     )> {
         let surface_caps = surface.get_capabilities(adapter);
-        let preferred_formats = [
-            wgpu::TextureFormat::Bgra8Unorm,
-            wgpu::TextureFormat::Rgba8Unorm,
-        ];
-        let surface_format = preferred_formats
-            .iter()
-            .find(|f| surface_caps.formats.contains(f))
-            .copied()
+        let surface_format = crate::fast::surface_format::preferred_canvas(&surface_caps.formats)
+            .or_else(|| {
+                let preferred_formats = [
+                    wgpu::TextureFormat::Bgra8Unorm,
+                    wgpu::TextureFormat::Rgba8Unorm,
+                ];
+                preferred_formats
+                    .iter()
+                    .find(|f| surface_caps.formats.contains(f))
+                    .copied()
+            })
             .or_else(|| {
                 surface_caps
                     .formats
@@ -439,6 +443,8 @@ impl WgpuRenderer {
                 atlas,
             );
         }
+        #[cfg(not(target_family = "wasm"))]
+        crate::fast::dynamic_textures::init(context);
         let (surface_config, transparent_alpha_mode, opaque_alpha_mode) =
             Self::surface_configuration(&surface, &context.adapter, &context.device, &config)?;
         // Adapter selection configures the surface with this same configuration when it
@@ -1523,7 +1529,7 @@ impl WgpuRenderer {
             renderer.configure(&self.surface_config);
             return Ok(());
         }
-        let mut core = match std::mem::replace(&mut self.state, RendererState::Released) {
+        let core = match std::mem::replace(&mut self.state, RendererState::Released) {
             RendererState::Ready {
                 core,
                 surface: old_surface,
@@ -1629,6 +1635,7 @@ impl WgpuRenderer {
 
         self.state = RendererState::Released;
         self.atlas.handle_device_lost(context);
+        crate::fast::dynamic_textures::handle_device_lost(context);
 
         let is_bgr = self.is_bgr;
         *self = Self::new_internal(
