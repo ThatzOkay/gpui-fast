@@ -3736,7 +3736,7 @@ dependencies = [
  "itertools 0.14.0",
  "js-sys",
  "log",
- "naga 30.0.0 (git+https://github.com/ThatzOkay/wgpu?rev=f8d2e7dadf889028cefbae74f5eec9e89d15899b)",
+ "naga 30.0.0",
  "parking_lot",
  "profiling",
  "raw-window-handle",
@@ -5243,31 +5243,6 @@ dependencies = [
 [[package]]
 name = "naga"
 version = "30.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007#cddb2f5d80dc0009b2ef6767635140cacf90a007"
-dependencies = [
- "arrayvec",
- "bit-set",
- "bitflags 2.13.2",
- "cfg-if",
- "cfg_aliases",
- "codespan-reporting",
- "half",
- "hashbrown 0.17.1",
- "indexmap",
- "libm",
- "log",
- "naga-types 30.0.0 (git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007)",
- "num-traits",
- "once_cell",
- "rustc-hash 1.1.0",
- "spirv",
- "thiserror 2.0.17",
- "unicode-ident",
-]
-
-[[package]]
-name = "naga"
-version = "30.0.0"
 source = "git+https://github.com/ThatzOkay/wgpu?rev=f8d2e7dadf889028cefbae74f5eec9e89d15899b#f8d2e7dadf889028cefbae74f5eec9e89d15899b"
 dependencies = [
  "arrayvec",
@@ -5281,10 +5256,11 @@ dependencies = [
  "indexmap",
  "libm",
  "log",
- "naga-types 30.0.0 (git+https://github.com/ThatzOkay/wgpu?rev=f8d2e7dadf889028cefbae74f5eec9e89d15899b)",
+ "naga-types 30.0.0",
  "num-traits",
  "once_cell",
  "rustc-hash 1.1.0",
+ "spirv",
  "thiserror 2.0.17",
  "unicode-ident",
 ]
@@ -5313,17 +5289,6 @@ dependencies = [
  "spirv",
  "thiserror 2.0.17",
  "unicode-ident",
-]
-
-[[package]]
-name = "naga-types"
-version = "30.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007#cddb2f5d80dc0009b2ef6767635140cacf90a007"
-dependencies = [
- "hashbrown 0.17.1",
- "indexmap",
- "rustc-hash 1.1.0",
- "thiserror 2.0.17",
 ]
 
 [[package]]
@@ -9816,7 +9781,7 @@ checksum = "a751b3277700db47d3e574514de2eced5e54dc8a5436a3bf7a0b248b2cee16f3"
 [[package]]
 name = "wgpu"
 version = "30.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007#cddb2f5d80dc0009b2ef6767635140cacf90a007"
+source = "git+https://github.com/ThatzOkay/wgpu?rev=f8d2e7dadf889028cefbae74f5eec9e89d15899b#f8d2e7dadf889028cefbae74f5eec9e89d15899b"
 dependencies = [
  "arrayvec",
  "bitflags 2.13.2",
@@ -9827,7 +9792,7 @@ dependencies = [
  "hashbrown 0.17.1",
  "js-sys",
  "log",
- "naga 30.0.0 (git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007)",
+ "naga 30.0.0",
  "profiling",
  "raw-window-handle",
  "smallvec",
@@ -9874,7 +9839,7 @@ dependencies = [
 [[package]]
 name = "wgpu-core"
 version = "30.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007#cddb2f5d80dc0009b2ef6767635140cacf90a007"
+source = "git+https://github.com/ThatzOkay/wgpu?rev=f8d2e7dadf889028cefbae74f5eec9e89d15899b#f8d2e7dadf889028cefbae74f5eec9e89d15899b"
 dependencies = [
  "arrayvec",
  "bit-set",
@@ -9886,8 +9851,8 @@ dependencies = [
  "hashbrown 0.17.1",
  "indexmap",
  "log",
- "naga 30.0.0 (git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007)",
- "naga-types 30.0.0 (git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007)",
+ "naga 30.0.0",
+ "naga-types 30.0.0",
  "num-traits",
  "profiling",
  "raw-window-handle",
@@ -9945,7 +9910,7 @@ dependencies = [
 [[package]]
 name = "wgpu-core-deps-apple"
 version = "30.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007#cddb2f5d80dc0009b2ef6767635140cacf90a007"
+source = "git+https://github.com/ThatzOkay/wgpu?rev=f8d2e7dadf889028cefbae74f5eec9e89d15899b#f8d2e7dadf889028cefbae74f5eec9e89d15899b"
 dependencies = [
  "wgpu-hal 30.0.0",
 ]
@@ -9962,7 +9927,7 @@ dependencies = [
 [[package]]
 name = "wgpu-core-deps-emscripten"
 version = "30.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007#cddb2f5d80dc0009b2ef6767635140cacf90a007"
+source = "git+https://github.com/ThatzOkay/wgpu?rev=f8d2e7dadf889028cefbae74f5eec9e89d15899b#f8d2e7dadf889028cefbae74f5eec9e89d15899b"
 dependencies = [
  "wgpu-hal 30.0.0",
 ]
@@ -9979,7 +9944,7 @@ dependencies = [
 [[package]]
 name = "wgpu-core-deps-linux-android-bsd"
 version = "30.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007#cddb2f5d80dc0009b2ef6767635140cacf90a007"
+source = "git+https://github.com/ThatzOkay/wgpu?rev=f8d2e7dadf889028cefbae74f5eec9e89d15899b#f8d2e7dadf889028cefbae74f5eec9e89d15899b"
 dependencies = [
  "wgpu-hal 30.0.0",
 ]
@@ -9996,7 +9961,7 @@ dependencies = [
 [[package]]
 name = "wgpu-core-deps-wasm"
 version = "30.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007#cddb2f5d80dc0009b2ef6767635140cacf90a007"
+source = "git+https://github.com/ThatzOkay/wgpu?rev=f8d2e7dadf889028cefbae74f5eec9e89d15899b#f8d2e7dadf889028cefbae74f5eec9e89d15899b"
 dependencies = [
  "wgpu-hal 30.0.0",
 ]
@@ -10013,7 +9978,7 @@ dependencies = [
 [[package]]
 name = "wgpu-core-deps-windows"
 version = "30.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007#cddb2f5d80dc0009b2ef6767635140cacf90a007"
+source = "git+https://github.com/ThatzOkay/wgpu?rev=f8d2e7dadf889028cefbae74f5eec9e89d15899b#f8d2e7dadf889028cefbae74f5eec9e89d15899b"
 dependencies = [
  "wgpu-hal 30.0.0",
 ]
@@ -10030,7 +9995,7 @@ dependencies = [
 [[package]]
 name = "wgpu-hal"
 version = "30.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007#cddb2f5d80dc0009b2ef6767635140cacf90a007"
+source = "git+https://github.com/ThatzOkay/wgpu?rev=f8d2e7dadf889028cefbae74f5eec9e89d15899b#f8d2e7dadf889028cefbae74f5eec9e89d15899b"
 dependencies = [
  "android_system_properties",
  "arrayvec",
@@ -10050,8 +10015,8 @@ dependencies = [
  "libc",
  "libloading",
  "log",
- "naga 30.0.0 (git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007)",
- "naga-types 30.0.0 (git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007)",
+ "naga 30.0.0",
+ "naga-types 30.0.0",
  "ndk-sys",
  "objc2 0.6.3",
  "objc2-core-foundation",
@@ -10136,9 +10101,9 @@ dependencies = [
 [[package]]
 name = "wgpu-naga-bridge"
 version = "30.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007#cddb2f5d80dc0009b2ef6767635140cacf90a007"
+source = "git+https://github.com/ThatzOkay/wgpu?rev=f8d2e7dadf889028cefbae74f5eec9e89d15899b#f8d2e7dadf889028cefbae74f5eec9e89d15899b"
 dependencies = [
- "naga 30.0.0 (git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007)",
+ "naga 30.0.0",
  "wgpu-types 30.0.0",
 ]
 
@@ -10155,7 +10120,7 @@ dependencies = [
 [[package]]
 name = "wgpu-sync"
 version = "30.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007#cddb2f5d80dc0009b2ef6767635140cacf90a007"
+source = "git+https://github.com/ThatzOkay/wgpu?rev=f8d2e7dadf889028cefbae74f5eec9e89d15899b#f8d2e7dadf889028cefbae74f5eec9e89d15899b"
 dependencies = [
  "cfg-if",
  "lock_api",
@@ -10182,14 +10147,14 @@ dependencies = [
 [[package]]
 name = "wgpu-types"
 version = "30.0.0"
-source = "git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007#cddb2f5d80dc0009b2ef6767635140cacf90a007"
+source = "git+https://github.com/ThatzOkay/wgpu?rev=f8d2e7dadf889028cefbae74f5eec9e89d15899b#f8d2e7dadf889028cefbae74f5eec9e89d15899b"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
  "js-sys",
  "log",
  "macro_rules_attribute",
- "naga-types 30.0.0 (git+https://github.com/gfx-rs/wgpu?rev=cddb2f5d80dc0009b2ef6767635140cacf90a007)",
+ "naga-types 30.0.0",
  "raw-window-handle",
  "static_assertions",
  "web-sys",
