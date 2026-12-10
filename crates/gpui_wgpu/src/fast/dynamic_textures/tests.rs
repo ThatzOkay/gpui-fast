@@ -97,7 +97,6 @@ fn draw_other(
         dimension: wgpu::TextureDimension::D2,
         format,
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
-        texture_binding_view_dimension: None,
         view_formats: &[],
     });
     core.render_frame(

@@ -353,7 +353,7 @@ wasm-bindgen-futures = "0.4"
 web-time = "1.1.0"
 webpki-roots = "1.0.8"
 # 30.0.1 lacks the Vulkan surface-drop fix (wgpu#10230) and WebGL resize fix (wgpu#10348).
-wgpu = { git = "https://github.com/ThatzOkay/wgpu", default-features = false }
+wgpu = { git = "https://github.com/ThatzOkay/wgpu", branch = "gpui-fast", default-features = false }
 which = "8"
 windows-core = "0.62"
 find-msvc-tools = "0.1.11"

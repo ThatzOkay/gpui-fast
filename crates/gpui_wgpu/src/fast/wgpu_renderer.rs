@@ -659,7 +659,6 @@ impl WgpuRendererCore {
             dimension: wgpu::TextureDimension::D2,
             format: wgpu::TextureFormat::Rgba32Uint,
             usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
-            texture_binding_view_dimension: None,
             view_formats: &[],
         });
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
@@ -1748,7 +1747,6 @@ impl WgpuHeadlessRenderer {
                 dimension: wgpu::TextureDimension::D2,
                 format: self.core.target_format,
                 usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
-                texture_binding_view_dimension: None,
                 view_formats: &[],
             });
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
@@ -1850,8 +1848,7 @@ impl WgpuHeadlessRenderer {
             .core
             .resources
             .queue
-            .submit(std::iter::once(encoder.finish()))
-            .expect("one readback command buffer is submitted");
+            .submit(std::iter::once(encoder.finish()));
         let (sender, receiver) = std::sync::mpsc::channel();
         readback_buffer
             .slice(..)

@@ -135,7 +135,6 @@ impl DepthTargets {
             dimension: wgpu::TextureDimension::D2,
             format: crate::wgpu_renderer::DEPTH_FORMAT,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
-            texture_binding_view_dimension: None,
             view_formats: &[],
         });
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
