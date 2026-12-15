@@ -59,7 +59,7 @@ criterion.workspace = true
 gpui = { workspace = true, features = ["bench-support"] }
 image.workspace = true
 # Validate shaders with the same Naga revision that wgpu uses at runtime.
-naga = { git = "https://github.com/ThatzOkay/wgpu", rev = "f8d2e7dadf889028cefbae74f5eec9e89d15899b", features = ["wgsl-in", "glsl-out"] }
+naga = { git = "https://github.com/ThatzOkay/wgpu", rev = "06a26fc0ffd6d349487986df6a826d03a851ef12", features = ["wgsl-in", "glsl-out"] }
 
 [[bench]]
 name = "layout_line"
