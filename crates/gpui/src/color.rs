@@ -915,6 +915,20 @@ impl Background {
         }
     }
 
+    /// Returns the CSS angle in degrees, the two color stops and the interpolation color space if
+    /// this is a linear gradient, None otherwise.
+    pub fn as_linear_gradient(&self) -> Option<(f32, [LinearColorStop; 2], ColorSpace)> {
+        if self.tag == BackgroundTag::LinearGradient {
+            Some((
+                self.gradient_angle_or_pattern_height,
+                self.colors,
+                self.color_space,
+            ))
+        } else {
+            None
+        }
+    }
+
     /// Use specified color space for color interpolation.
     ///
     /// <https://developer.mozilla.org/en-US/docs/Web/CSS/color-interpolation-method>

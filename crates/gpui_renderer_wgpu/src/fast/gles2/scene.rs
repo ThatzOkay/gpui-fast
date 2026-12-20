@@ -1,13 +1,13 @@
 use super::{
     Draw, PipelineKind,
-    geometry::{Rectangle, Vertex, scissor},
+    geometry::{Gradient, Rectangle, Vertex, scissor},
     shapes::{Shape, radii},
 };
 use crate::WgpuAtlas;
 use gpui::{
-    AtlasTextureId, BorderStyle, Bounds, Edges, LayerContent, LayerFrame, Point, PolychromeSprite,
-    PrimitiveBatch, Rgba, ScaledPixels, Scene, TransformationMatrix, decode_layer_tile, point,
-    size, transparent_black, white,
+    AtlasTextureId, BorderStyle, Bounds, Edges, Hsla, LayerContent, LayerFrame, Point,
+    PolychromeSprite, PrimitiveBatch, Rgba, ScaledPixels, Scene, TransformationMatrix,
+    decode_layer_tile, point, size, transparent_black, white,
 };
 use std::collections::{HashMap, HashSet};
 
@@ -295,8 +295,25 @@ impl Planner<'_> {
             match batch {
                 PrimitiveBatch::Quads(range) => {
                     for quad in &scene.quads[range] {
-                        let Some(color) = quad.background.as_solid() else {
-                            self.warn("gradient and pattern fills");
+                        let (color, gradient) = if let Some(color) = quad.background.as_solid() {
+                            (color, None)
+                        } else if let Some((angle, stops, space)) =
+                            quad.background.as_linear_gradient()
+                            && let Some(gradient) = Gradient::new(quad.bounds, angle, stops, space)
+                        {
+                            // the color only picks the pipeline: opaque when both stops are
+                            let alpha = stops[0].color.a.max(stops[1].color.a);
+                            (
+                                Hsla {
+                                    a: alpha,
+                                    ..stops[0].color
+                                },
+                                Some(gradient),
+                            )
+                        } else {
+                            self.warn(
+                                "pattern fills and gradients other than two sRGB stops at 0 and 1",
+                            );
                             continue;
                         };
                         if color.a <= 0.0 && quad.border_color.a <= 0.0 {
@@ -332,6 +349,7 @@ impl Planner<'_> {
                                     uv,
                                     color,
                                     transform: transform(origin),
+                                    gradient,
                                 },
                                 local_mask(quad.content_mask.bounds, origin),
                                 viewport,
@@ -366,6 +384,7 @@ impl Planner<'_> {
                                 ],
                                 color: sprite.color,
                                 transform: transformation,
+                                gradient: None,
                             },
                             local_mask(sprite.content_mask.bounds, origin),
                             viewport,
@@ -443,6 +462,7 @@ impl Planner<'_> {
             uv: [0.0, 0.0, 1.0, 1.0],
             color: quad.border_color,
             transform: transform(origin),
+            gradient: None,
         };
         let mask = local_mask(quad.content_mask.bounds, origin);
         if quad.border_style != BorderStyle::Dashed {
@@ -517,6 +537,7 @@ impl Planner<'_> {
                 uv: [0.0, 0.0, 1.0, 1.0],
                 color: white(),
                 transform: transform(origin),
+                gradient: None,
             },
             mask,
             viewport,
@@ -573,6 +594,7 @@ impl Planner<'_> {
                 uv,
                 color: white().opacity(sprite.opacity),
                 transform: transform(origin),
+                gradient: None,
             },
             local_mask(sprite.content_mask.bounds, origin),
             viewport,
@@ -710,6 +732,7 @@ impl Planner<'_> {
                 uv: [0.0, 0.0, 1.0, 1.0],
                 color: white().opacity(sprite.opacity),
                 transform: transform(origin),
+                gradient: None,
             },
             mask,
             viewport,

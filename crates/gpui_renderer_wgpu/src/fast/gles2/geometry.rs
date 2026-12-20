@@ -1,5 +1,5 @@
 use bytemuck::{Pod, Zeroable};
-use gpui::{Bounds, Hsla, ScaledPixels, TransformationMatrix};
+use gpui::{Bounds, ColorSpace, Hsla, LinearColorStop, Rgba, ScaledPixels, TransformationMatrix};
 
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]
@@ -36,11 +36,88 @@ pub(super) fn opaque_surface_color(vertices: &[Vertex]) -> Option<wgpu::Color> {
     })
 }
 
+/// A two stop sRGB linear gradient evaluated per vertex. `t` is linear across a rectangle, so the
+/// vertex colors give the same result as the shader's per pixel evaluation, as long as the stops
+/// sit at 0 and 1 (the corners then never clamp). It is exact while only the color or only the
+/// alpha changes between the stops; if both change, the premultiplied mix is a little off.
+#[derive(Clone, Copy)]
+pub(super) struct Gradient {
+    pub from: Rgba,
+    pub to: Rgba,
+    /// the center of the quad the gradient belongs to, in the quad's own pixels
+    pub center: [f32; 2],
+    /// t per pixel along x and y
+    pub slope: [f32; 2],
+}
+
+impl Gradient {
+    /// None when the fill cannot be drawn with vertex colors: Oklab, stops away from 0 and 1.
+    pub fn new(
+        bounds: Bounds<ScaledPixels>,
+        angle: f32,
+        stops: [LinearColorStop; 2],
+        space: ColorSpace,
+    ) -> Option<Self> {
+        if space != ColorSpace::Srgb || stops[0].percentage != 0.0 || stops[1].percentage != 1.0 {
+            return None;
+        }
+        let (width, height) = (bounds.size.width.0, bounds.size.height.0);
+        // the same maths as background_color in shaders.wgsl
+        let radians = (angle % 360.0 - 90.0).to_radians();
+        let mut direction = [radians.cos(), radians.sin()];
+        if width > height {
+            direction[1] *= height / width;
+        } else {
+            direction[0] *= width / height;
+        }
+        let extent = if direction[0].abs() > direction[1].abs() {
+            width
+        } else {
+            height
+        };
+        let length = direction[0].hypot(direction[1]);
+        let slope = if length != 0.0 && extent != 0.0 {
+            [
+                direction[0] / (length * extent),
+                direction[1] / (length * extent),
+            ]
+        } else {
+            [0.0, 0.0]
+        };
+        Some(Self {
+            from: stops[0].color.to_rgb(),
+            to: stops[1].color.to_rgb(),
+            center: [
+                bounds.origin.x.0 + width * 0.5,
+                bounds.origin.y.0 + height * 0.5,
+            ],
+            slope,
+        })
+    }
+
+    fn premultiplied(&self, local: [f32; 2]) -> [f32; 4] {
+        let t = ((local[0] - self.center[0]) * self.slope[0]
+            + (local[1] - self.center[1]) * self.slope[1]
+            + 0.5)
+            .clamp(0.0, 1.0);
+        let mix = |from: f32, to: f32| from + (to - from) * t;
+        let alpha = mix(self.from.a, self.to.a);
+        [
+            mix(self.from.r, self.to.r) * alpha,
+            mix(self.from.g, self.to.g) * alpha,
+            mix(self.from.b, self.to.b) * alpha,
+            alpha,
+        ]
+    }
+}
+
 pub(super) struct Rectangle {
     pub bounds: Bounds<ScaledPixels>,
     pub uv: [f32; 4],
     pub color: Hsla,
     pub transform: TransformationMatrix,
+    /// replaces `color` per vertex; `color` still decides the pipeline (alpha)
+    pub gradient: Option<Gradient>,
 }
 
 impl Rectangle {
@@ -75,12 +152,15 @@ impl Rectangle {
                     1.0 - 2.0 * pixel[1] / viewport[1],
                 ],
                 uv: [self.uv[0] + x * self.uv[2], self.uv[1] + y * self.uv[3]],
-                color: [
-                    color.r * color.a,
-                    color.g * color.a,
-                    color.b * color.a,
-                    color.a,
-                ],
+                color: match &self.gradient {
+                    Some(gradient) => gradient.premultiplied(local),
+                    None => [
+                        color.r * color.a,
+                        color.g * color.a,
+                        color.b * color.a,
+                        color.a,
+                    ],
+                },
             });
         }
     }
@@ -97,8 +177,11 @@ pub(super) fn scissor(bounds: Bounds<ScaledPixels>, viewport: [f32; 2]) -> Optio
 
 #[cfg(test)]
 mod tests {
-    use super::{Rectangle, Vertex, scissor};
-    use gpui::{Bounds, ScaledPixels, TransformationMatrix, point, size, white};
+    use super::{Gradient, Rectangle, Vertex, scissor};
+    use gpui::{
+        Bounds, ColorSpace, Hsla, LinearColorStop, Rgba, ScaledPixels, TransformationMatrix, point,
+        size, white,
+    };
 
     #[test]
     fn rectangle_maps_pixels_and_atlas_coordinates() {
@@ -110,6 +193,7 @@ mod tests {
             uv: [0.25, 0.5, 0.125, 0.25],
             color: white(),
             transform: TransformationMatrix::unit(),
+            gradient: None,
         };
         let mut vertices: Vec<Vertex> = Vec::new();
         rect.append([100.0, 40.0], &mut vertices);
@@ -133,6 +217,87 @@ mod tests {
         assert_eq!(vertices[0].position[1], -0.5);
         assert!((vertices[5].position[0] + 0.8).abs() < 0.00001);
         assert_eq!(vertices[5].position[1], -3.0);
+    }
+    #[test]
+    fn gradient_colors_follow_the_css_angle() {
+        let bounds = Bounds {
+            origin: point(ScaledPixels(10.0), ScaledPixels(20.0)),
+            size: size(ScaledPixels(100.0), ScaledPixels(40.0)),
+        };
+        let stop = |color: Hsla, percentage| LinearColorStop { color, percentage };
+        let red = Hsla::from(Rgba {
+            r: 1.0,
+            g: 0.0,
+            b: 0.0,
+            a: 1.0,
+        });
+        let blue = Hsla::from(Rgba {
+            r: 0.0,
+            g: 0.0,
+            b: 1.0,
+            a: 1.0,
+        });
+        let at = |angle: f32, x: f32, y: f32| {
+            let gradient = Gradient::new(
+                bounds,
+                angle,
+                [stop(red, 0.0), stop(blue, 1.0)],
+                ColorSpace::Srgb,
+            )
+            .unwrap();
+            gradient.premultiplied([bounds.origin.x.0 + x * 100.0, bounds.origin.y.0 + y * 40.0])
+        };
+        let near = |got: [f32; 4], want: [f32; 4]| {
+            got.iter().zip(want).all(|(g, w)| (g - w).abs() < 0.001)
+        };
+        // 90 degrees runs left to right
+        assert!(near(at(90.0, 0.0, 0.5), [1.0, 0.0, 0.0, 1.0]));
+        assert!(near(at(90.0, 0.5, 0.0), [0.5, 0.0, 0.5, 1.0]));
+        assert!(near(at(90.0, 1.0, 1.0), [0.0, 0.0, 1.0, 1.0]));
+        // 180 degrees runs top to bottom
+        assert!(near(at(180.0, 0.5, 0.0), [1.0, 0.0, 0.0, 1.0]));
+        assert!(near(at(180.0, 0.0, 0.5), [0.5, 0.0, 0.5, 1.0]));
+        assert!(near(at(180.0, 0.5, 1.0), [0.0, 0.0, 1.0, 1.0]));
+        // transparent black to black is premultiplied: color stays black while alpha rises
+        let clear = Hsla::from(Rgba {
+            r: 0.0,
+            g: 0.0,
+            b: 0.0,
+            a: 0.0,
+        });
+        let black = Hsla::from(Rgba {
+            r: 0.0,
+            g: 0.0,
+            b: 0.0,
+            a: 1.0,
+        });
+        let fade = Gradient::new(
+            bounds,
+            180.0,
+            [stop(clear, 0.0), stop(black, 1.0)],
+            ColorSpace::Srgb,
+        )
+        .unwrap();
+        assert!(near(fade.premultiplied([60.0, 40.0]), [0.0, 0.0, 0.0, 0.5]));
+        // stops away from 0 and 1 and Oklab are left to the shader
+        assert!(
+            Gradient::new(
+                bounds,
+                90.0,
+                [stop(red, 0.2), stop(blue, 1.0)],
+                ColorSpace::Srgb
+            )
+            .is_none()
+        );
+        assert!(
+            Gradient::new(
+                bounds,
+                90.0,
+                [stop(red, 0.0), stop(blue, 1.0)],
+                ColorSpace::Oklab
+            )
+            .is_none()
+        );
     }
     #[test]
     fn scissor_clamps_to_viewport_and_excludes_empty_masks() {
@@ -166,6 +331,7 @@ mod tests {
             uv: [0.0, 0.0, 1.0, 1.0],
             color: gpui::white().into(),
             transform: TransformationMatrix::unit(),
+            gradient: None,
         };
         let mut vertices = Vec::new();
         rect.append([100.0, 40.0], &mut vertices);
