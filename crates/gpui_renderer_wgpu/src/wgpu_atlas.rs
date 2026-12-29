@@ -267,6 +267,7 @@ impl WgpuAtlas {
             textures.fast_gles2 = crate::fast::gles2::atlas::is_sm2(&context.adapter);
             textures.device = context.device.clone();
             textures.queue = context.queue.clone();
+            textures.max_texture_size = crate::fast::atlas::max_texture_size(&context.device);
             textures.color_texture_format = context.color_texture_format();
             textures.storage = WgpuAtlasStorage::default();
             textures.pending_uploads.clear();

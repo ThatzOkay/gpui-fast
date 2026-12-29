@@ -40,6 +40,7 @@ fn on_touch_claims_touches_but_shares_them_with_a_clicking_element(cx: &mut Test
             position: point(px(x), px(10.)),
             predicted_position: None,
             force: None,
+            timestamp: None,
         }
         .to_platform_input()
     };
