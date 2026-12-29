@@ -206,43 +206,46 @@ impl Planner<'_> {
         let Some(scissor) = scissor(mask, [viewport[0] as f32, viewport[1] as f32]) else {
             return;
         };
-        let border_regions =
-            if trim_shapes() && matches!(kind, PipelineKind::Border | PipelineKind::Rounded) {
-                shape.as_ref().and_then(Shape::border_regions)
-            } else {
-                None
-            };
-        if kind == PipelineKind::Rounded
-            && let Some(regions) = border_regions
+        // the plain pipeline that draws the middle of a rounded one, where the coverage is 1
+        let interior_kind = match kind {
+            PipelineKind::Rounded if rectangle.color.a == 1.0 => Some(PipelineKind::SolidOpaque),
+            PipelineKind::Rounded => Some(PipelineKind::SolidAlpha),
+            PipelineKind::ColorRounded => Some(PipelineKind::Color),
+            PipelineKind::ColorRoundedGray => Some(PipelineKind::ColorGray),
+            PipelineKind::PremultRounded => Some(PipelineKind::Premult),
+            PipelineKind::PremultRoundedGray => Some(PipelineKind::PremultGray),
+            _ => None,
+        };
+        let border_regions = shape
+            .as_ref()
+            .filter(|_| trim_shapes() && (interior_kind.is_some() || kind == PipelineKind::Border))
+            .and_then(|shape| shape.trimmed_regions(rectangle.uv));
+        if let Some(kind) = interior_kind
+            && let Some((interior, _)) = border_regions
         {
-            let left = regions[2][2];
-            let right = regions[3][0];
-            let top = regions[0][3];
-            let bottom = regions[1][1];
+            let [u, v, width, height] = rectangle.uv;
+            let [x, y, w, h] = interior;
             self.append(
                 draws,
                 Rectangle {
                     bounds: Bounds {
                         origin: rectangle.bounds.origin
                             + point(
-                                rectangle.bounds.size.width * left,
-                                rectangle.bounds.size.height * top,
+                                rectangle.bounds.size.width * x,
+                                rectangle.bounds.size.height * y,
                             ),
                         size: size(
-                            rectangle.bounds.size.width * (right - left),
-                            rectangle.bounds.size.height * (bottom - top),
+                            rectangle.bounds.size.width * w,
+                            rectangle.bounds.size.height * h,
                         ),
                     },
+                    uv: [u + width * x, v + height * y, width * w, height * h],
                     ..rectangle
                 },
                 mask,
                 viewport,
                 texture,
-                if rectangle.color.a == 1.0 {
-                    PipelineKind::SolidOpaque
-                } else {
-                    PipelineKind::SolidAlpha
-                },
+                kind,
                 None,
             );
         }
@@ -252,7 +255,7 @@ impl Planner<'_> {
         });
         let start = self.plan.vertices.len() as u32;
         let extent = [viewport[0] as f32, viewport[1] as f32];
-        if let Some(regions) = border_regions {
+        if let Some((_, regions)) = border_regions {
             for region in regions {
                 rectangle.append_region(extent, &mut self.plan.vertices, region);
             }
