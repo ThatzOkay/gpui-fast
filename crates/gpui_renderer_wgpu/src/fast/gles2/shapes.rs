@@ -38,6 +38,31 @@ impl Shape {
             [right / w, top / h, (w - right) / w, (bottom - top) / h],
         ])
     }
+    /// The interior and the four edge strips of `border_regions`, as fractions of the rectangle
+    /// drawn with `uv`, which need not be the shape's own bounds (a clipped rounded group). The
+    /// outer strips reach the rectangle's edges, so no pixel of it is dropped.
+    pub fn trimmed_regions(&self, uv: [f32; 4]) -> Option<([f32; 4], [[f32; 4]; 4])> {
+        let regions = self.border_regions()?;
+        let fraction = |axis: usize, at: f32| {
+            if at <= 0.0 {
+                return 0.0;
+            }
+            if at >= 1.0 {
+                return 1.0;
+            }
+            let start = self.mapping[axis + 2] + uv[axis] * self.mapping[axis];
+            let span = (uv[axis + 2] * self.mapping[axis]).max(f32::MIN_POSITIVE);
+            ((at * self.size[axis] - start) / span).clamp(0.0, 1.0)
+        };
+        let convert = |[x, y, w, h]: [f32; 4]| {
+            let (left, top) = (fraction(0, x), fraction(1, y));
+            let (right, bottom) = (fraction(0, x + w), fraction(1, y + h));
+            [left, top, right - left, bottom - top]
+        };
+        let [top, bottom, left, right] = regions;
+        let interior = [left[2], top[3], right[0] - left[2], bottom[1] - top[3]];
+        Some((convert(interior), regions.map(convert)))
+    }
     pub fn new(
         bounds: Bounds<ScaledPixels>,
         horizontal: [f32; 4],
@@ -107,6 +132,39 @@ impl Shape {
 mod tests {
     use super::Shape;
     use gpui::{BorderStyle, Bounds, Edges, ScaledPixels, point, size, transparent_black};
+
+    #[test]
+    fn trimmed_regions_follow_the_drawn_rectangle() {
+        let bounds = Bounds {
+            origin: point(ScaledPixels(0.0), ScaledPixels(0.0)),
+            size: size(ScaledPixels(100.0), ScaledPixels(80.0)),
+        };
+        // a sprite from an atlas: the tile's uv maps onto the whole shape
+        let uv = [0.25, 0.5, 0.5, 0.25];
+        let mut shape = Shape::new(
+            bounds,
+            [10.0; 4],
+            [10.0; 4],
+            Edges::default(),
+            transparent_black(),
+            BorderStyle::Solid,
+            uv,
+        );
+        let near = |a: [f32; 4], b: [f32; 4]| a.iter().zip(b).all(|(a, b)| (a - b).abs() < 1e-5);
+        let (interior, _) = shape.trimmed_regions(uv).unwrap();
+        assert!(near(interior, [0.11, 0.1375, 0.78, 0.725]), "{interior:?}");
+
+        // a group cut off on the left: the rectangle starts 50 pixels into the shape
+        shape.mapping = [50.0, 80.0, 50.0, 0.0];
+        let (interior, edges) = shape.trimmed_regions([0.0, 0.0, 1.0, 1.0]).unwrap();
+        assert!(near(interior, [0.0, 0.1375, 0.78, 0.725]), "{interior:?}");
+        assert_eq!(edges[2][2], 0.0);
+        assert!(
+            near(edges[3], [0.78, 0.1375, 0.22, 0.725]),
+            "{:?}",
+            edges[3]
+        );
+    }
 
     #[test]
     fn border_regions_preserve_edges_without_overlapping_alpha() {
